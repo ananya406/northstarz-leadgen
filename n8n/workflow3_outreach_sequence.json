@@ -1,0 +1,207 @@
+{
+  "name": "Workflow 3 — Outreach Sequence (Campaign Launch)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campaign-launch",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook — Campaign Launched",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "notes": "Called by our backend when a campaign is launched. URL: http://localhost:5678/webhook/campaign-launch"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"received\": true, \"campaign_id\": {{ $json.campaign_id }}}"
+      },
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [460, 180],
+      "notes": "Acknowledge immediately, process async"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://localhost:8080/api/campaigns/{{ $('Webhook — Campaign Launched').first().json.campaign_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BACKEND_SERVICE_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-campaign",
+      "name": "Fetch Campaign + Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 360],
+      "notes": "Get campaign with all its approved leads"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract leads from campaign that have approved email drafts\nconst campaign = $input.first().json;\nconst leads = (campaign.campaign_leads || []).filter(cl => cl.status === 'pending');\n\nreturn leads.map(cl => ({\n  json: {\n    campaign_id: campaign.id,\n    campaign_name: campaign.name,\n    lead_id: cl.lead_id\n  }\n}));"
+      },
+      "id": "split-leads",
+      "name": "Split into individual leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 360]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://localhost:8080/api/leads/{{ $json.lead_id }}/emails",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BACKEND_SERVICE_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "get-email-draft",
+      "name": "Get approved email draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [900, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find the approved/draft email for sequence step 1\nconst emails = $input.first().json;\nconst leadContext = $('Split into individual leads').first().json;\n\nconst email = Array.isArray(emails)\n  ? emails.find(e => (e.status === 'approved' || e.status === 'draft') && e.sequence_num === 1)\n  : null;\n\nif (!email) {\n  return [{ json: { skip: true, reason: 'no_approved_email', lead_id: leadContext.lead_id } }];\n}\n\nreturn [{ json: {\n  skip: false,\n  lead_id: leadContext.lead_id,\n  campaign_id: leadContext.campaign_id,\n  email_id: email.id,\n  subject: email.subject,\n  body: email.body,\n  lead_email: null // fetched in next step\n}}];"
+      },
+      "id": "find-email",
+      "name": "Find email draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": { "type": "boolean", "operation": "equal" }
+            }
+          ]
+        }
+      },
+      "id": "has-email-check",
+      "name": "Has approved email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 360]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://localhost:8080/api/leads/{{ $json.lead_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BACKEND_SERVICE_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "get-lead-details",
+      "name": "Get lead email address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v1/lead/add",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"api_key\": \"{{ $env.INSTANTLY_API_KEY }}\",\n  \"campaign_id\": \"{{ $env.INSTANTLY_CAMPAIGN_ID }}\",\n  \"email\": \"{{ $('Get lead email address').first().json.email }}\",\n  \"first_name\": \"{{ $('Get lead email address').first().json.name.split(' ')[0] }}\",\n  \"last_name\": \"{{ $('Get lead email address').first().json.name.split(' ').slice(1).join(' ') }}\",\n  \"company_name\": \"{{ $('Get lead email address').first().json.company }}\",\n  \"custom_variables\": {\n    \"subject\": \"{{ $('Find email draft').first().json.subject }}\",\n    \"email_body\": \"{{ $('Find email draft').first().json.body }}\"\n  }\n}"
+      },
+      "id": "add-to-instantly",
+      "name": "Add lead to Instantly campaign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1780, 300],
+      "notes": "Adds lead to Instantly campaign. Instantly handles the 4-step sequence (Day 1, 4, 9, 16) automatically."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:8080/api/emails/{{ $('Find email draft').first().json.email_id }}/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BACKEND_SERVICE_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "mark-sent-backend",
+      "name": "Mark email sent in backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [2000, 300]
+    }
+  ],
+  "connections": {
+    "Webhook — Campaign Launched": {
+      "main": [
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Fetch Campaign + Leads", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fetch Campaign + Leads": {
+      "main": [[{ "node": "Split into individual leads", "type": "main", "index": 0 }]]
+    },
+    "Split into individual leads": {
+      "main": [[{ "node": "Get approved email draft", "type": "main", "index": 0 }]]
+    },
+    "Get approved email draft": {
+      "main": [[{ "node": "Find email draft", "type": "main", "index": 0 }]]
+    },
+    "Find email draft": {
+      "main": [[{ "node": "Has approved email?", "type": "main", "index": 0 }]]
+    },
+    "Has approved email?": {
+      "main": [
+        [{ "node": "Get lead email address", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Get lead email address": {
+      "main": [[{ "node": "Add lead to Instantly campaign", "type": "main", "index": 0 }]]
+    },
+    "Add lead to Instantly campaign": {
+      "main": [[{ "node": "Mark email sent in backend", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

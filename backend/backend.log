@@ -1,0 +1,183 @@
+2026/04/08 14:46:19 ✅ Database connected
+2026/04/08 14:46:20 ✅ Database migrated
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /health                   --> github.com/northstarz/leadgen/internal/routes.Setup.func1 (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/leads                --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/leads/stats          --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Stats-fm (5 handlers)
+[GIN-debug] GET    /api/leads/batches        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Batches-fm (5 handlers)
+[GIN-debug] GET    /api/leads/review-queue   --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).ReviewQueue-fm (5 handlers)
+[GIN-debug] POST   /api/leads/rescore        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Rescore-fm (5 handlers)
+[GIN-debug] POST   /api/leads/test-lead      --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).AddTestLead-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Update-fm (5 handlers)
+[GIN-debug] POST   /api/leads/bulk           --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).BulkAction-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id/emails     --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).GetForLead-fm (5 handlers)
+[GIN-debug] POST   /api/leads/:id/emails/generate --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Generate-fm (5 handlers)
+[GIN-debug] GET    /api/emails/sent          --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).ListSent-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id/approve   --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Approve-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/resend    --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Resend-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/send      --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Send-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id           --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/replies              --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/replies/:id          --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/classify --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Classify-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/handle   --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Handle-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/respond  --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Respond-fm (5 handlers)
+[GIN-debug] POST   /api/replies/simulate     --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).SimulateReply-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/funnel     --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Funnel-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/metrics    --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Metrics-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/timeline   --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Timeline-fm (5 handlers)
+[GIN-debug] GET    /api/bookings             --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/bookings/:id         --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/bookings/:id/status  --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).UpdateStatus-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns/:id        --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/launch --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Launch-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/pause  --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Pause-fm (5 handlers)
+[GIN-debug] POST   /webhooks/phantombuster   --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterWebhook.func3 (4 handlers)
+[GIN-debug] POST   /webhooks/phantombuster-direct --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterDirectWebhook.func4 (4 handlers)
+[GIN-debug] POST   /webhooks/clay            --> github.com/northstarz/leadgen/internal/routes.Setup.ClayWebhook.func5 (4 handlers)
+[GIN-debug] POST   /webhooks/instantly       --> github.com/northstarz/leadgen/internal/routes.Setup.InstantlyWebhook.func6 (4 handlers)
+[GIN-debug] POST   /webhooks/calendly        --> github.com/northstarz/leadgen/internal/routes.Setup.CalendlyWebhook.func7 (4 handlers)
+[GIN-debug] POST   /webhooks/hubspot         --> github.com/northstarz/leadgen/internal/routes.Setup.HubSpotWebhook.func8 (4 handlers)
+[GIN-debug] GET    /api/integrations/status  --> github.com/northstarz/leadgen/internal/routes.Setup.IntegrationsStatus.func9 (5 handlers)
+2026/04/08 14:46:20 🚀 Northstarz LeadGen API running on :8080
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/04/08 - 14:46:20 | 200 |            0s |       127.0.0.1 | GET      "/health"
+[GIN] 2026/04/08 - 14:46:25 | 200 |            0s |             ::1 | GET      "/health"
+[GIN] 2026/04/08 - 14:51:07 | 200 |     22.7696ms |             ::1 | GET      "/api/leads/stats"
+[GIN] 2026/04/08 - 14:51:07 | 200 |     46.4129ms |             ::1 | GET      "/api/replies?handled=false"
+[GIN] 2026/04/08 - 14:51:07 | 200 |     53.9948ms |             ::1 | GET      "/api/leads/review-queue"
+[GIN] 2026/04/08 - 14:51:07 | 200 |     57.6469ms |             ::1 | GET      "/api/emails/sent"
+[GIN] 2026/04/08 - 14:51:10 | 200 |            0s |             ::1 | GET      "/health"
+2026/04/15 00:21:35 ✅ Database connected
+2026/04/15 00:21:35 ✅ Database migrated
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /health                   --> github.com/northstarz/leadgen/internal/routes.Setup.func1 (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/leads                --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/leads/stats          --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Stats-fm (5 handlers)
+[GIN-debug] GET    /api/leads/batches        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Batches-fm (5 handlers)
+[GIN-debug] GET    /api/leads/review-queue   --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).ReviewQueue-fm (5 handlers)
+[GIN-debug] POST   /api/leads/rescore        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Rescore-fm (5 handlers)
+[GIN-debug] POST   /api/leads/push-to-clay   --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).PushToClay-fm (5 handlers)
+[GIN-debug] POST   /api/leads/ai-enrich      --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).AIEnrich-fm (5 handlers)
+[GIN-debug] POST   /api/leads/test-lead      --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).AddTestLead-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Update-fm (5 handlers)
+[GIN-debug] POST   /api/leads/bulk           --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).BulkAction-fm (5 handlers)
+[GIN-debug] POST   /api/leads/import-csv     --> github.com/northstarz/leadgen/internal/handlers.(*ImportHandler).ImportCSV-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id/emails     --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).GetForLead-fm (5 handlers)
+[GIN-debug] POST   /api/leads/:id/emails/generate --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Generate-fm (5 handlers)
+[GIN-debug] GET    /api/emails/sent          --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).ListSent-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id/approve   --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Approve-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/resend    --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Resend-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/send      --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Send-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id           --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Update-fm (5 handlers)
+[GIN-debug] POST   /api/leads/:id/send-calendly --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).SendCalendlyLink-fm (5 handlers)
+[GIN-debug] GET    /api/replies              --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/replies/:id          --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/classify --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Classify-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/handle   --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Handle-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/respond  --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Respond-fm (5 handlers)
+[GIN-debug] POST   /api/replies/simulate     --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).SimulateReply-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/funnel     --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Funnel-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/metrics    --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Metrics-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/timeline   --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Timeline-fm (5 handlers)
+[GIN-debug] GET    /api/bookings             --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/bookings/:id         --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/bookings/:id/status  --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).UpdateStatus-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns/:id        --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/launch --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Launch-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/pause  --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Pause-fm (5 handlers)
+[GIN-debug] POST   /webhooks/phantombuster   --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterWebhook.func3 (4 handlers)
+[GIN-debug] POST   /webhooks/phantombuster-direct --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterDirectWebhook.func4 (4 handlers)
+[GIN-debug] POST   /webhooks/clay            --> github.com/northstarz/leadgen/internal/routes.Setup.ClayWebhook.func5 (4 handlers)
+[GIN-debug] POST   /webhooks/instantly       --> github.com/northstarz/leadgen/internal/routes.Setup.InstantlyWebhook.func6 (4 handlers)
+[GIN-debug] POST   /webhooks/calendly        --> github.com/northstarz/leadgen/internal/routes.Setup.CalendlyWebhook.func7 (4 handlers)
+[GIN-debug] POST   /webhooks/hubspot         --> github.com/northstarz/leadgen/internal/routes.Setup.HubSpotWebhook.func8 (4 handlers)
+[GIN-debug] GET    /api/integrations/status  --> github.com/northstarz/leadgen/internal/routes.Setup.IntegrationsStatus.func9 (5 handlers)
+2026/04/15 00:21:35 🚀 Northstarz LeadGen API running on :8080
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [ERROR] listen tcp :8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+2026/04/15 00:21:35 Server failed:listen tcp :8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+2026/04/15 00:23:16 ✅ Database connected
+2026/04/15 00:23:16 ✅ Database migrated
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /health                   --> github.com/northstarz/leadgen/internal/routes.Setup.func1 (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/northstarz/leadgen/internal/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/leads                --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/leads/stats          --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Stats-fm (5 handlers)
+[GIN-debug] GET    /api/leads/batches        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Batches-fm (5 handlers)
+[GIN-debug] GET    /api/leads/review-queue   --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).ReviewQueue-fm (5 handlers)
+[GIN-debug] POST   /api/leads/rescore        --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Rescore-fm (5 handlers)
+[GIN-debug] POST   /api/leads/push-to-clay   --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).PushToClay-fm (5 handlers)
+[GIN-debug] POST   /api/leads/ai-enrich      --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).AIEnrich-fm (5 handlers)
+[GIN-debug] POST   /api/leads/test-lead      --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).AddTestLead-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/leads/:id            --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).Update-fm (5 handlers)
+[GIN-debug] POST   /api/leads/bulk           --> github.com/northstarz/leadgen/internal/handlers.(*LeadsHandler).BulkAction-fm (5 handlers)
+[GIN-debug] POST   /api/leads/import-csv     --> github.com/northstarz/leadgen/internal/handlers.(*ImportHandler).ImportCSV-fm (5 handlers)
+[GIN-debug] GET    /api/leads/:id/emails     --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).GetForLead-fm (5 handlers)
+[GIN-debug] POST   /api/leads/:id/emails/generate --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Generate-fm (5 handlers)
+[GIN-debug] GET    /api/emails/sent          --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).ListSent-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id/approve   --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Approve-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/resend    --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Resend-fm (5 handlers)
+[GIN-debug] POST   /api/emails/:id/send      --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Send-fm (5 handlers)
+[GIN-debug] PATCH  /api/emails/:id           --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).Update-fm (5 handlers)
+[GIN-debug] POST   /api/leads/:id/send-calendly --> github.com/northstarz/leadgen/internal/handlers.(*EmailsHandler).SendCalendlyLink-fm (5 handlers)
+[GIN-debug] GET    /api/replies              --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/replies/:id          --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/classify --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Classify-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/handle   --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Handle-fm (5 handlers)
+[GIN-debug] POST   /api/replies/:id/respond  --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).Respond-fm (5 handlers)
+[GIN-debug] POST   /api/replies/simulate     --> github.com/northstarz/leadgen/internal/handlers.(*RepliesHandler).SimulateReply-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/funnel     --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Funnel-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/metrics    --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Metrics-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/timeline   --> github.com/northstarz/leadgen/internal/handlers.(*AnalyticsHandler).Timeline-fm (5 handlers)
+[GIN-debug] GET    /api/bookings             --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/bookings/:id         --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).Get-fm (5 handlers)
+[GIN-debug] PATCH  /api/bookings/:id/status  --> github.com/northstarz/leadgen/internal/handlers.(*BookingsHandler).UpdateStatus-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).List-fm (5 handlers)
+[GIN-debug] GET    /api/campaigns/:id        --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Get-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns            --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/launch --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Launch-fm (5 handlers)
+[GIN-debug] POST   /api/campaigns/:id/pause  --> github.com/northstarz/leadgen/internal/handlers.(*CampaignsHandler).Pause-fm (5 handlers)
+[GIN-debug] POST   /webhooks/phantombuster   --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterWebhook.func3 (4 handlers)
+[GIN-debug] POST   /webhooks/phantombuster-direct --> github.com/northstarz/leadgen/internal/routes.Setup.PhantombusterDirectWebhook.func4 (4 handlers)
+[GIN-debug] POST   /webhooks/clay            --> github.com/northstarz/leadgen/internal/routes.Setup.ClayWebhook.func5 (4 handlers)
+[GIN-debug] POST   /webhooks/instantly       --> github.com/northstarz/leadgen/internal/routes.Setup.InstantlyWebhook.func6 (4 handlers)
+[GIN-debug] POST   /webhooks/calendly        --> github.com/northstarz/leadgen/internal/routes.Setup.CalendlyWebhook.func7 (4 handlers)
+[GIN-debug] POST   /webhooks/hubspot         --> github.com/northstarz/leadgen/internal/routes.Setup.HubSpotWebhook.func8 (4 handlers)
+[GIN-debug] GET    /api/integrations/status  --> github.com/northstarz/leadgen/internal/routes.Setup.IntegrationsStatus.func9 (5 handlers)
+2026/04/15 00:23:16 🚀 Northstarz LeadGen API running on :8080
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/04/15 - 00:23:19 | 200 |            0s |             ::1 | GET      "/health"

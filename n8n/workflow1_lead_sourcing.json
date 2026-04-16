@@ -1,0 +1,223 @@
+{
+  "id": "0iibn2SYNJVfs45r",
+  "name": "Workflow 1 — Lead Sourcing (Daily 8AM IST)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 2 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Cron — 8AM IST (Mon-Fri)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.phantombuster.com/api/v2/agents/launch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Phantombuster-Key", "value": "yp34BeprMWa0AgW9tCwWplsZii54MyPzQ4RFbtRSxiI" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"id\": \"7369249021927315\"}",
+        "options": {
+          "retryOnFail": true,
+          "maxTries": 4,
+          "waitBetweenTries": 5000
+        }
+      },
+      "id": "launch-phantombuster",
+      "name": "Launch Phantombuster",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.all()[0].json;\nconst containerId =\n  r.containerId ||\n  r.id ||\n  (r.data && (r.data.containerId || r.data.id)) ||\n  null;\n\nif (!containerId) {\n  throw new Error('PhantomBuster launch did not return a containerId. Response: ' + JSON.stringify(r));\n}\n\nconsole.log('[PB] Launched container:', containerId);\nreturn [{ json: { containerId } }];"
+      },
+      "id": "extract-container-id",
+      "name": "Extract Container ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "id": "wait-for-pb",
+      "name": "Wait 5 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.phantombuster.com/api/v2/containers/fetch-result-object?id={{ $json.containerId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Phantombuster-Key", "value": "yp34BeprMWa0AgW9tCwWplsZii54MyPzQ4RFbtRSxiI" }
+          ]
+        },
+        "options": {
+          "retryOnFail": true,
+          "maxTries": 5,
+          "waitBetweenTries": 10000
+        }
+      },
+      "id": "fetch-container-result",
+      "name": "Fetch Container Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.all()[0].json;\n\nlet profiles = [];\nif (Array.isArray(input)) {\n  profiles = input;\n} else if (Array.isArray(input.resultObject)) {\n  profiles = input.resultObject;\n} else if (typeof input.resultObject === 'string') {\n  try { profiles = JSON.parse(input.resultObject); } catch {}\n} else if (Array.isArray(input.output)) {\n  profiles = input.output;\n}\n\nif (profiles.length === 0) {\n  console.log('[PB] No profiles in result');\n  return [{ json: { leads: [], count: 0, raw_count: 0 } }];\n}\n\nfunction str(p, ...keys) {\n  for (const k of keys) {\n    if (p[k] && typeof p[k] === 'string' && p[k].trim()) return p[k].trim();\n  }\n  return '';\n}\n\nfunction parseSize(p) {\n  if (typeof p.companyHeadcount === 'number') return p.companyHeadcount;\n  const range = str(p, 'companyStaffCountRange');\n  if (range) {\n    const parts = range.replace(/,/g, '').split('-').map(s => parseInt(s)).filter(n => !isNaN(n));\n    if (parts.length === 2) return Math.round((parts[0] + parts[1]) / 2);\n    if (parts.length === 1) return parts[0];\n  }\n  return 0;\n}\n\nfunction getLinkedInUrl(p) {\n  const vmid = str(p, 'vmid', 'memberId');\n  if (vmid) return 'https://www.linkedin.com/in/' + vmid;\n  for (const k of ['defaultProfileUrl', 'linkedInUrl', 'linkedInProfileUrl']) {\n    const v = str(p, k);\n    if (v && v.includes('/in/')) return v;\n  }\n  return '';\n}\n\nconst today = new Date().toISOString().slice(0, 10);\n\nconst leads = profiles.map(p => ({\n  name: (str(p, 'firstName') + ' ' + str(p, 'lastName')).trim() || str(p, 'fullName', 'name'),\n  title: str(p, 'title', 'occupation', 'headline'),\n  company: str(p, 'companyName', 'currentCompany', 'company'),\n  linkedin_url: getLinkedInUrl(p),\n  location: str(p, 'location', 'geoRegion', 'city'),\n  industry: str(p, 'industry', 'companyIndustry'),\n  company_size: parseSize(p),\n  date_added: today\n})).filter(l => l.name && l.company);\n\nconsole.log(`[PB] ${profiles.length} raw → ${leads.length} valid leads for ${today}`);\nreturn [{ json: { leads, count: leads.length, raw_count: profiles.length, date: today } }];"
+      },
+      "id": "normalize-leads",
+      "name": "Normalize Lead Schema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "has-leads",
+              "leftValue": "={{ Number($json.count) }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        }
+      },
+      "id": "check-has-leads",
+      "name": "Any leads found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/webhooks/phantombuster",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "retryOnFail": true,
+          "maxTries": 3,
+          "waitBetweenTries": 3000
+        }
+      },
+      "id": "post-to-backend",
+      "name": "POST leads to backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1780, 180],
+      "notes": "localhost:8080 — n8n runs via npx on same machine as backend."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split leads array into individual items for Clay — one POST per lead\nconst leads = $input.all()[0].json.leads || [];\nif (leads.length === 0) return [];\n\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn leads.map(lead => ({\n  json: {\n    full_name: lead.name,\n    first_name: lead.name.split(' ')[0] || '',\n    last_name: lead.name.split(' ').slice(1).join(' ') || '',\n    title: lead.title,\n    company: lead.company,\n    linkedin_url: lead.linkedin_url,\n    location: lead.location,\n    industry: lead.industry,\n    company_size: lead.company_size,\n    sourced_from: 'phantombuster',\n    date_added: today\n  }\n}));"
+      },
+      "id": "split-for-clay",
+      "name": "Split leads for Clay",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 420],
+      "notes": "Splits the leads array into individual items — Clay webhook expects one lead per POST."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clay.com/v3/sources/webhook/pull-in-data-from-a-webhook-edf79add-136f-457b-a259-bc5612207c49",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "retryOnFail": true,
+          "maxTries": 3,
+          "waitBetweenTries": 2000,
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "id": "post-to-clay",
+      "name": "POST each lead to Clay",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [2000, 420],
+      "notes": "Sends each lead to Clay's webhook. Clay auto-enriches new rows (Work Email, Phone, Funding, Job Openings). Dedup key in Clay = linkedin_url."
+    }
+  ],
+  "connections": {
+    "Cron — 8AM IST (Mon-Fri)": {
+      "main": [[{ "node": "Launch Phantombuster", "type": "main", "index": 0 }]]
+    },
+    "Launch Phantombuster": {
+      "main": [[{ "node": "Extract Container ID", "type": "main", "index": 0 }]]
+    },
+    "Extract Container ID": {
+      "main": [[{ "node": "Wait 5 min", "type": "main", "index": 0 }]]
+    },
+    "Wait 5 min": {
+      "main": [[{ "node": "Fetch Container Result", "type": "main", "index": 0 }]]
+    },
+    "Fetch Container Result": {
+      "main": [[{ "node": "Normalize Lead Schema", "type": "main", "index": 0 }]]
+    },
+    "Normalize Lead Schema": {
+      "main": [[{ "node": "Any leads found?", "type": "main", "index": 0 }]]
+    },
+    "Any leads found?": {
+      "main": [
+        [
+          { "node": "POST leads to backend", "type": "main", "index": 0 },
+          { "node": "Split leads for Clay", "type": "main", "index": 0 }
+        ],
+        []
+      ]
+    },
+    "Split leads for Clay": {
+      "main": [[{ "node": "POST each lead to Clay", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

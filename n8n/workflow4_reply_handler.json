@@ -1,0 +1,204 @@
+{
+  "name": "Workflow 4 — Reply Handler (Instantly Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instantly-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook — Instantly Reply",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "notes": "Configure this URL in Instantly: Settings → Webhooks → Reply Received\nURL: http://localhost:5678/webhook/instantly-reply\n\nWhen going live with a hosted server, replace localhost with your server IP/domain."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"received\": true}"
+      },
+      "id": "respond-ok",
+      "name": "Respond 200 immediately",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [460, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/webhooks/instantly",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"from_email\": \"{{ $json.from_email || $json.reply_from || $json.email }}\",\n  \"body\": \"{{ $json.body || $json.reply_body || $json.text || $json.message }}\"\n}"
+      },
+      "id": "forward-to-backend",
+      "name": "Forward to backend for AI classification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 380],
+      "notes": "Backend classifies reply (INTERESTED/OBJECTION/OOO/etc) and triggers side effects"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nconst classification = result.classification;\nconst confidence = result.confidence || 0;\n\nreturn [{ json: { classification, confidence, reply_id: result.reply_id } }];"
+      },
+      "id": "extract-classification",
+      "name": "Extract classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 380]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.classification }}",
+                    "rightValue": "INTERESTED",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "outputIndex": 0
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.classification }}",
+                    "rightValue": "OBJECTION",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "outputIndex": 1
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.classification }}",
+                    "rightValue": "OOO",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "outputIndex": 2
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.classification }}",
+                    "rightValue": "NOT_INTERESTED",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "outputIndex": 3
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.classification }}",
+                    "rightValue": "UNSUBSCRIBE",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "outputIndex": 4
+            }
+          ],
+          "fallbackOutput": 5
+        }
+      },
+      "id": "route-by-classification",
+      "name": "Route by classification",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [900, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"🔴 *HOT REPLY — INTERESTED* ({{ Math.round($('Extract classification').first().json.confidence * 100) }}% confidence)\\nReply ID: {{ $('Extract classification').first().json.reply_id }}\\n\\n*Action required:* Respond within 1 hour. Send Calendly link.\\n\\n<http://localhost:3000/inbox|View in dashboard>\"}"
+      },
+      "id": "slack-interested",
+      "name": "Slack — INTERESTED alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"⚠️ *OBJECTION received* ({{ Math.round($('Extract classification').first().json.confidence * 100) }}% confidence)\\nReply ID: {{ $('Extract classification').first().json.reply_id }}\\n\\n*Action required:* Review and respond within 4 hours.\\n\\n<http://localhost:3000/inbox|View suggested rebuttal>\"}"
+      },
+      "id": "slack-objection",
+      "name": "Slack — OBJECTION alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"🏖️ *OOO Reply* — sequence paused, will auto-resume after return date.\\nReply ID: {{ $('Extract classification').first().json.reply_id }}\"}"
+      },
+      "id": "slack-ooo",
+      "name": "Slack — OOO (silent note)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 400]
+    }
+  ],
+  "connections": {
+    "Webhook — Instantly Reply": {
+      "main": [
+        [{ "node": "Respond 200 immediately", "type": "main", "index": 0 }],
+        [{ "node": "Forward to backend for AI classification", "type": "main", "index": 0 }]
+      ]
+    },
+    "Forward to backend for AI classification": {
+      "main": [[{ "node": "Extract classification", "type": "main", "index": 0 }]]
+    },
+    "Extract classification": {
+      "main": [[{ "node": "Route by classification", "type": "main", "index": 0 }]]
+    },
+    "Route by classification": {
+      "main": [
+        [{ "node": "Slack — INTERESTED alert", "type": "main", "index": 0 }],
+        [{ "node": "Slack — OBJECTION alert", "type": "main", "index": 0 }],
+        [{ "node": "Slack — OOO (silent note)", "type": "main", "index": 0 }],
+        [],
+        []
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

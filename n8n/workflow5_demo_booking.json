@@ -1,0 +1,126 @@
+{
+  "name": "Workflow 5 — Demo Booking (Calendly Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "calendly-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook — Calendly Booking",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "notes": "Configure in Calendly: Integrations → Webhooks → invitee.created\nURL: http://localhost:5678/webhook/calendly-booking"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"received\": true}"
+      },
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [460, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Calendly webhook payload\nconst payload = $input.first().json;\n\n// Calendly v2 webhook format\nconst event = payload.payload || payload;\nconst invitee = event.invitee || {};\nconst scheduledEvent = event.scheduled_event || event.event || {};\n\nreturn [{ json: {\n  invitee_email: invitee.email || event.email,\n  invitee_name: invitee.name || event.name,\n  meeting_time: scheduledEvent.start_time || event.start_time,\n  join_url: scheduledEvent.location?.join_url || scheduledEvent.join_url || event.join_url || '',\n  event_uri: scheduledEvent.uri || event.uri || ''\n}}];"
+      },
+      "id": "normalize-payload",
+      "name": "Normalize Calendly payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/webhooks/calendly",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"event\": {\n    \"start_time\": \"{{ $json.meeting_time }}\",\n    \"join_url\": \"{{ $json.join_url }}\"\n  },\n  \"invitee\": {\n    \"name\": \"{{ $json.invitee_name }}\",\n    \"email\": \"{{ $json.invitee_email }}\"\n  }\n}"
+      },
+      "id": "notify-backend",
+      "name": "Notify backend — create booking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 380],
+      "notes": "Backend: marks lead as demo_booked, creates Booking record, HubSpot deal update"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://localhost:8080/api/leads?search={{ encodeURIComponent($('Normalize Calendly payload').first().json.invitee_email) }}&limit=1",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BACKEND_SERVICE_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-lead",
+      "name": "Fetch lead details for prep brief",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [900, 380]
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.first().json.leads || [];\nconst lead = leads[0] || {};\nconst booking = $('Normalize Calendly payload').first().json;\n\nconst meetingDate = new Date(booking.meeting_time).toLocaleString('en-IN', {\n  timeZone: 'Asia/Kolkata',\n  weekday: 'short',\n  day: 'numeric',\n  month: 'short',\n  hour: '2-digit',\n  minute: '2-digit'\n});\n\nconst slackMessage = [\n  `📅 *DEMO BOOKED — ${lead.name || booking.invitee_name}*`,\n  `*Company:* ${lead.company || 'Unknown'}`,\n  `*Title:* ${lead.title || 'Unknown'}`,\n  `*Score:* ${lead.score || '?'}/100 (${lead.tier || '?'})`,\n  `*Meeting:* ${meetingDate} IST`,\n  `*Top Pain:* ${lead.top_pain || 'Check dashboard'}`,\n  `*Suggested Hook:* ${lead.suggested_hook || '—'}`,\n  ``,\n  `<${booking.join_url || '#'}|Join Meeting Link>  |  <http://localhost:3000/bookings|View Booking>`,\n  ``,\n  `💡 *Prep:* Lead has ${lead.open_roles || '?'} open roles. ATS: ${tryParseStack(lead.tech_stack)}. Use Mahindra Logistics proof point.`\n].join('\\n');\n\nreturn [{ json: { slack_message: slackMessage, lead } }];\n\nfunction tryParseStack(s) {\n  try { return JSON.parse(s).slice(0,2).join(', '); } catch { return s || '?'; }\n}"
+      },
+      "id": "build-slack-message",
+      "name": "Build Slack prep brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"text\": \"{{ $json.slack_message }}\"}"
+      },
+      "id": "slack-alert",
+      "name": "Slack — Demo booked alert + prep brief",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1340, 380]
+    }
+  ],
+  "connections": {
+    "Webhook — Calendly Booking": {
+      "main": [
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Normalize Calendly payload", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize Calendly payload": {
+      "main": [[{ "node": "Notify backend — create booking", "type": "main", "index": 0 }]]
+    },
+    "Notify backend — create booking": {
+      "main": [[{ "node": "Fetch lead details for prep brief", "type": "main", "index": 0 }]]
+    },
+    "Fetch lead details for prep brief": {
+      "main": [[{ "node": "Build Slack prep brief", "type": "main", "index": 0 }]]
+    },
+    "Build Slack prep brief": {
+      "main": [[{ "node": "Slack — Demo booked alert + prep brief", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
