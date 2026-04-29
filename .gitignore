@@ -1,0 +1,31 @@
+# Environment — never commit secrets
+.env
+.env.local
+.env.*.local
+
+# Go binaries
+backend/backend.exe
+backend/bin/
+*.exe
+
+# Go build cache
+backend/vendor/
+
+# Logs
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+
+# Temp tunnel log
+cf_tunnel.txt
